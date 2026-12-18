@@ -55,6 +55,7 @@ jobs:
           JOBS: ${{ inputs.jobs }}
         run: python3 -m pipeline.plan >> "$GITHUB_OUTPUT"
   align:
+    name: part ${{ strategy.job-index }}
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -118,6 +119,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: words-${{ inputs.tag }}-${{ matrix.voice }}-${{ matrix.part }}
+          name: sealed-words-${{ inputs.tag }}-${{ strategy.job-index }}
           path: sealed
           retention-days: 30
