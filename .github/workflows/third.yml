@@ -45,6 +45,7 @@ jobs:
           open(os.environ['GITHUB_OUTPUT'], 'a').write('matrix=' + json.dumps(m) + '\n')
           "
   run:
+    name: part ${{ strategy.job-index }}
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -166,6 +167,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: third-${{ inputs.tag }}-${{ matrix.voice }}-${{ matrix.part }}
+          name: sealed-third-${{ inputs.tag }}-${{ strategy.job-index }}
           path: sealed
           retention-days: 30
