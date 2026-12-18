@@ -36,6 +36,7 @@ jobs:
         run: MESSAGE="[tables] $SETS" python3 -I tool/verse_table.py plan >> "$GITHUB_OUTPUT"
 
   make:
+    name: part ${{ strategy.job-index }}
     needs: plan
     if: needs.plan.outputs.matrix != '[]'
     runs-on: ubuntu-latest
@@ -109,11 +110,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && steps.seal.outcome == 'success'
         with:
-          name: tables-${{ matrix.name }}
+          name: tables-${{ strategy.job-index }}
           path: sealed
           retention-days: 30
 
   speaker:
+    name: speaker ${{ strategy.job-index }}
     needs: plan
     if: needs.plan.outputs.speakers != '[]'
     runs-on: ubuntu-latest
@@ -163,7 +165,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && steps.seal.outcome == 'success'
         with:
-          name: speaker-${{ matrix.name }}
+          name: sealed-speaker-${{ strategy.job-index }}
           path: sealed
           retention-days: 30
 
@@ -227,6 +229,7 @@ jobs:
         run: |
           mkdir -p summary
           fail=0
+          n=0
           for id in $(jq -r '[.[].id] | unique | .[]' <<<"$MATRIX"); do
             job=$(jq -c --arg id "$id" '[.[] | select(.id == $id)][0]' <<<"$MATRIX")
             truth=$(jq -r '.truth // empty' <<<"$job")
@@ -243,9 +246,9 @@ jobs:
               --json "summary/eval_$id.json" > "summary/eval_$id.txt" 2>&1 || true
             if VERSE_TABLES_DIR=out python3 -I tool/verify_reciters.py \
                 --check "surah $base $pad own $id$el" > "summary/check_$id.txt" 2>&1; then
-              echo "$id: check passed"
+              n=$((n + 1)); echo "check $n passed"
             else
-              echo "$id: check failed (the sealed summary says why)"; fail=1
+              n=$((n + 1)); echo "check $n failed (the sealed summary says why)"; fail=1
             fi
           done
           exit $fail
