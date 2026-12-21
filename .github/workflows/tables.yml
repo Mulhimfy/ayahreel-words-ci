@@ -15,7 +15,7 @@ permissions:
   contents: read
   actions: read
 env:
-  WORDS_SHA: af8fc300c5125b3a6ebc4ae2119880f6d2367df4
+  WORDS_SHA: c1918bd8c33109b49a3176e086f8593e63592b10
 jobs:
   plan:
     runs-on: ubuntu-latest
